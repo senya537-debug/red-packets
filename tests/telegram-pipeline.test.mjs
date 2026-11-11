@@ -1046,3 +1046,13 @@ test('the exported feed carries a rounded USD total for liquid pools only, and d
   assert.equal(entries['post:51'].candidate.post.usd_total,undefined);
   assert.equal(app.buildPublicFeedFile(state,now).public_feed['post:51'].candidate.post.usd_total,undefined,'no market, no values');
 });
+
+test('a liquid non-stable pool worth 5 USD or more also marks its author as big',()=>{
+  const market={source:'test',symbols:new Map([['BNBUSDT',{price:600,volume:5e8}],['THINUSDT',{price:1,volume:10}]])};
+  const post=(id,author,amount,currency)=>({post:bigPost(id,author,amount,currency)});
+  const updates=app.authorRewardUpdates([post('31','bnbauthor01',0.02,'BNB'),post('32','tinybnb0001',0.001,'BNB'),
+    post('33','thinauthor1',100000,'THIN'),post('34','stableauth1',6,'USDC')],now,market);
+  assert.deepEqual(updates.map(u=>u.uid).sort(),['bnbauthor01','stableauth1']);
+  assert.equal(updates.find(u=>u.uid==='bnbauthor01').best_usd,12);
+  assert.deepEqual(app.authorRewardUpdates([post('31','bnbauthor01',0.02,'BNB')],now,null),[],'workers have no prices and skip other coins');
+});
