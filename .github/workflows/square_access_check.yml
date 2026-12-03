@@ -2685,16 +2685,28 @@ jobs:
           // The site trails Telegram by up to this interval; the state branch is squashed daily, so the extra commits are cheap.
           const PUBLIC_FEED_MIN_INTERVAL_MS = 3 * 60 * 1000;
           const PUBLIC_FEED_REFRESH_MS = 30 * 60 * 1000;
-          export function buildPublicFeedFile(state,now=Date.now()) {
-            return {version:1,items:{},generated_at:new Date(now).toISOString(),public_feed:compactPublicFeed(state?.public_feed,now)};
+          // With a market, each post gets usd_total (2 significant digits, liquid prices only) so analytics can compare
+          // pools in different coins; rounding keeps the file from changing on every price tick.
+          export function buildPublicFeedFile(state,now=Date.now(),market=null) {
+            const feed=compactPublicFeed(state?.public_feed,now);
+            if(market) {
+              for(const [key,entry] of Object.entries(feed)) {
+                const post=entry?.candidate?.post;
+                if(!post)continue;
+                const worth=valuation(post,market),usd=worth?.liquid ? worth.total_usd : null;
+                // Copy, never mutate: the entries are shared with the state object.
+                if(usd>0)feed[key]={...entry,candidate:{...entry.candidate,post:{...post,usd_total:Number(usd.toPrecision(2))}}};
+              }
+            }
+            return {version:1,items:{},generated_at:new Date(now).toISOString(),public_feed:feed};
           }
           function publicFeedFingerprint(file) {
             // observed_at moves on every scan; ignoring it avoids a commit per run when nothing else changed.
             return JSON.stringify(Object.entries(file?.public_feed||{}).sort(([a],[b])=>a<b?-1:1)
               .map(([key,entry])=>[key,{...entry,observed_at:0}]));
           }
-          export async function exportPublicFeed(env,state,{fetchImpl=fetch,now=Date.now()}={}) {
-            const file=buildPublicFeedFile(state,now);
+          export async function exportPublicFeed(env,state,{fetchImpl=fetch,now=Date.now(),market=null}={}) {
+            const file=buildPublicFeedFile(state,now,market);
             const url=`https://api.github.com/repos/${env.GITHUB_REPOSITORY}/contents/${PUBLIC_FEED_PATH}`;
             const headers={Accept:'application/vnd.github.object+json',Authorization:'Bearer '+env.GH_STATE_TOKEN,
               'X-GitHub-Api-Version':'2026-03-10','User-Agent':'SquareTelegramPublisher','Cache-Control':'no-cache'};
@@ -2867,7 +2879,9 @@ jobs:
             if(mode==='preview')return;
             const stats=await runQueuePublisher(env,mode);
             if(mode!=='telegram_test') {
-              try {stats.public_feed_file=await exportPublicFeed(env,await new GitHubState(env).readLatest(true));}
+              let market=null;
+              try {market=await loadUsdMarket();} catch {}
+              try {stats.public_feed_file=await exportPublicFeed(env,await new GitHubState(env).readLatest(true),{market});}
               catch(error) {stats.public_feed_file={error:redact(error,env)};}
             }
             if(mode!=='telegram_test') {

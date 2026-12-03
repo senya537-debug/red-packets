@@ -1031,3 +1031,18 @@ test('a pool in another coin worth under 0.10 USD at a liquid price is dust; ill
   assert.equal(app.isDustPool(app.valuedPost(bigPost('43','thinauthor1',0.01,'THIN'),market)),false,'no liquid price: not judged');
   assert.equal(app.isDustPool(bigPost('44','solauthor01',0.00002,'SOL')),false,'without prices nothing is judged');
 });
+
+test('the exported feed carries a rounded USD total for liquid pools only, and does not touch state',()=>{
+  const market={source:'test',symbols:new Map([['SOLUSDT',{price:80,volume:5e8}],['THINUSDT',{price:1,volume:10}]])};
+  const entries={};
+  for(const [id,amount,cur] of [['51','0.1234','SOL'],['52','100000','THIN'],['53','7','USDT']]) {
+    const c=bigPost(id,'a'+id+'authorxx',amount,cur);entries['post:'+id]={candidate:{key:'post:'+id,post:c},observed_at:now,first_seen_at:now};
+  }
+  const state={public_feed:entries};
+  const file=app.buildPublicFeedFile(state,now,market);
+  assert.equal(file.public_feed['post:51'].candidate.post.usd_total,9.9);
+  assert.equal(file.public_feed['post:53'].candidate.post.usd_total,7);
+  assert.equal(file.public_feed['post:52'].candidate.post.usd_total,undefined,'illiquid coin is not valued');
+  assert.equal(entries['post:51'].candidate.post.usd_total,undefined);
+  assert.equal(app.buildPublicFeedFile(state,now).public_feed['post:51'].candidate.post.usd_total,undefined,'no market, no values');
+});
