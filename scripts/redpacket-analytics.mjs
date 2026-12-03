@@ -50,6 +50,7 @@ function normalizeEntry(entry, now) {
     author_id: clean(post.author_id),
     currency: clean(post.currency) ? String(post.currency).toUpperCase() : null,
     amount: clean(post.amount),
+    usd_total: num(post.usd_total),
     available_amount: clean(post.available_amount),
     available_receivers: num(post.available_receivers),
     eligibility: clean(post.eligibility) || 'not_checked',
@@ -91,7 +92,18 @@ function aggregate(records, feedGeneratedAt, snapshots) {
   let withCode = 0, withPacketId = 0, withAmount = 0, withAvailableAmount = 0;
   let withReceivers = 0, answerVerified = 0, rewardVerified = 0, expiredAtSnapshot = 0;
   const now = Date.parse(feedGeneratedAt) || Date.now();
+  const weekly = {};
   for (const r of records) {
+    const usd = num(r.usd_total);
+    if (usd !== null && r.published_day) {
+      const t = new Date(r.published_day + 'T00:00:00Z');
+      t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+      const w = weekly[t.toISOString().slice(0, 10)] ||= { usd_known: 0, ge1: 0, ge5: 0, ge20: 0, sum_ge5_usd: 0 };
+      w.usd_known++;
+      if (usd >= 1) w.ge1++;
+      if (usd >= 5) { w.ge5++; w.sum_ge5_usd += usd; }
+      if (usd >= 20) w.ge20++;
+    }
     add(byKind, r.kind); add(byCurrency, r.currency); add(byWorker, r.worker);
     add(byEligibility, r.eligibility); add(byStatus, r.status);
     add(byDay, r.published_day); add(byHour, r.published_hour_utc);
@@ -134,13 +146,15 @@ function aggregate(records, feedGeneratedAt, snapshots) {
       available_amount_known: withAvailableAmount, receivers_known: withReceivers,
       answer_verified: answerVerified, reward_verified: rewardVerified,
       expired_by_feed_timestamp: expiredAtSnapshot },
+    weekly_usd: Object.entries(weekly).sort((a,b) => a[0].localeCompare(b[0])).map(([week_start,w]) => ({week_start, ...w, sum_ge5_usd: Math.round(w.sum_ge5_usd)})),
     daily, hourly_utc: hourly, top_authors: authors, top_authors_by_data_completeness: authorsByData,
     notes: [
       'Counts are unique Square posts retained by analytics history, not confirmed successful claims.',
       'packet_id/code groups are deduplicated separately from post counts; posts without either identifier fall back to post identity.',
       'reported_open is a source label, not proof Binance still accepts the packet.',
       'Verification flags count only when the source explicitly sets them to true.',
-      'Amounts are metadata values, not confirmed received rewards.'
+      'Amounts are metadata values, not confirmed received rewards.',
+      'weekly_usd counts posts whose total pool has a liquid Binance USD value (usd_total, 2 significant digits); it starts when the field was first recorded and covers all coins, not only stablecoins.'
     ]
   };
 }
