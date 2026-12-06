@@ -1056,3 +1056,27 @@ test('a liquid non-stable pool worth 5 USD or more also marks its author as big'
   assert.equal(updates.find(u=>u.uid==='bnbauthor01').best_usd,12);
   assert.deepEqual(app.authorRewardUpdates([post('31','bnbauthor01',0.02,'BNB')],now,null),[],'workers have no prices and skip other coins');
 });
+
+test('authors whose priced pools are all small get muted, tallies never double count, and a better pool unmutes',()=>{
+  const D=60000;
+  const posts=(author,amounts,start=0)=>amounts.map((a,i)=>({...bigPost(author+i,author,a),post_id:author+i,published_at:new Date(now-(100-start-i)*D).toISOString()}));
+  const authors=[{uid:'cheap_00001',name:'c',last_packet_at:now-D},{uid:'rich_000001',name:'r',last_packet_at:now-D},{uid:'few_0000001',name:'f',last_packet_at:now-D}];
+  const batch=[...posts('cheap_00001',[0.5,1,0.2,1,1,0.3,1]),...posts('rich_000001',[0.5,1,0.2,1,1,0.3,2.5]),...posts('few_0000001',[0.1,0.1])];
+  assert.equal(app.tallyAuthorPools(authors,batch,'st',null,now),3);
+  assert.equal(app.tallyAuthorPools(authors,batch,'st',null,now),0,'the same posts are not counted twice');
+  assert.equal(authors[0].st_n,7);
+  const [cheap,rich,few]=authors;
+  assert.ok(app.isMutedAuthor(cheap,now));
+  assert.ok(!app.isMutedAuthor(rich,now),'one pool of 2 USD or more keeps an author');
+  assert.ok(!app.isMutedAuthor(few,now),'too few pools to judge');
+  const checked=authors.map(a=>({...a,last_checked_at:now-3*3600000}));
+  const picked=app.chooseFastAuthors(checked,now).map(a=>a.uid);
+  assert.ok(!picked.includes('cheap_00001'),'muted and checked 3 h ago: skipped');
+  assert.ok(picked.includes('rich_000001')&&picked.includes('few_0000001'));
+  assert.ok(app.chooseFastAuthors(authors.map(a=>({...a,last_checked_at:now-50*3600000})),now).some(a=>a.uid==='cheap_00001'),'still re-checked every 48 h');
+  const later=posts('cheap_00001',[6],101).map(p=>({...p,published_at:new Date(now-D/2).toISOString()}));
+  app.tallyAuthorPools(authors,later,'st',null,now);
+  assert.ok(!app.isMutedAuthor(cheap,now),'a pool of 6 USD unmutes');
+  const merged=app.mergeAuthors([{uid:'cheap_00001',name:'c',st_n:3,st_best:1,st_sum:2,st_at:5}],[{uid:'cheap_00001',name:'c',st_n:7,st_best:1,st_sum:5,st_at:9}],[{uid:'cheap_00001',name:'c'}]);
+  assert.equal(merged[0].st_n,7,'the newer tally survives merges with stale copies');
+});
