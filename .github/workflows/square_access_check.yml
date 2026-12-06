@@ -184,6 +184,12 @@ jobs:
           const COLD_NEVER_DAYS = 7;
           const COLD_SILENT_DAYS = 30;
           const COLD_AUTHOR_INTERVAL_MS = 24 * 60 * 60 * 1000;
+          // Muted authors: at least MUTE_MIN_POOLS priced pools and none worth MUTE_BEST_USD, and no big pool for 14 days.
+          // They are only re-checked every MUTE_AUTHOR_INTERVAL_MS (followed ones too), so slots go to authors who pay.
+          // One pool of MUTE_BEST_USD or more, or any big pool, unmutes them on the next check.
+          export const MUTE_MIN_POOLS = 6;
+          export const MUTE_BEST_USD = 2;
+          const MUTE_AUTHOR_INTERVAL_MS = 48 * 60 * 60 * 1000;
           const PACKET_AUTHOR_SLOTS = 16;
           const DISCOVERY_AUTHOR_SLOTS = 32;
           const FOLLOWING_AUTHOR_SLOTS = 0;
@@ -504,6 +510,42 @@ jobs:
             const packet=Number(author.last_packet_at)||0,found=Number(author.first_discovered_at)||0;
             return packet>0 ? packet<now-COLD_SILENT_DAYS*86400000 : found>0 && found<now-COLD_NEVER_DAYS*86400000;
           }
+          // Pool tallies: st_* counts stablecoin pools (valued by workers), ns_* other coins (valued in the publisher).
+          // *_at is the newest published_at counted, so the same post is never counted twice; the newer tally wins on merge.
+          function poolFields(item,old) {
+            const out={};
+            for(const group of ['st','ns']) {
+              const at=x=>Number(x?.[group+'_at'])||0,n=x=>Number(x?.[group+'_n'])||0;
+              const pick=at(item)>at(old) || (at(item)===at(old) && n(item)>n(old)) ? item : old;
+              if(n(pick)>0)Object.assign(out,{[group+'_n']:n(pick),[group+'_best']:Number(pick[group+'_best'])||0,
+                [group+'_sum']:Number(pick[group+'_sum'])||0,[group+'_at']:at(pick)});
+            }
+            return out;
+          }
+          export function tallyAuthorPools(authors,posts,group,market=null,now=Date.now()) {
+            const byUid=new Map((authors||[]).map(author=>[author.uid,author])),fresh=new Map();
+            for(const post of posts||[]) {
+              const author=byUid.get(post?.author_id);
+              if(!author || post.kind==='live' || post.exchange==='gate')continue;
+              if(USD_STABLE.has(currencySymbol(post.currency))!==(group==='st'))continue;
+              const worth=valuation(post,market),usd=worth?.liquid ? worth.total_usd : null,at=Math.min(Date.parse(post.published_at)||0,now);
+              if(!(usd>0) || !at || at<=(Number(author[group+'_at'])||0))continue;
+              (fresh.get(author.uid)||fresh.set(author.uid,[]).get(author.uid)).push({usd,at});
+            }
+            for(const [uid,list] of fresh) {
+              const author=byUid.get(uid);
+              author[group+'_n']=(Number(author[group+'_n'])||0)+list.length;
+              author[group+'_sum']=(Number(author[group+'_sum'])||0)+list.reduce((sum,x)=>sum+x.usd,0);
+              author[group+'_best']=Math.max(Number(author[group+'_best'])||0,...list.map(x=>x.usd));
+              author[group+'_at']=Math.max(Number(author[group+'_at'])||0,...list.map(x=>x.at));
+            }
+            return fresh.size;
+          }
+          export function isMutedAuthor(author,now=Date.now()) {
+            if(isBigAuthor(author,now))return false;
+            const n=(Number(author?.st_n)||0)+(Number(author?.ns_n)||0),best=Math.max(Number(author?.st_best)||0,Number(author?.ns_best)||0);
+            return n>=MUTE_MIN_POOLS && best<MUTE_BEST_USD;
+          }
           export function isBigAuthor(author,now=Date.now()) {
             return Number(author?.last_big_at)>=now-BIG_AUTHOR_DAYS*86400000;
           }
@@ -523,6 +565,7 @@ jobs:
                   Math.min(old.first_discovered_at,Number(item.first_discovered_at)) : Number(item.first_discovered_at)||old?.first_discovered_at||0,
                 last_marker_at:Math.max(Number(item.last_marker_at)||0,old?.last_marker_at||0),
                 ...bigAuthorFields(item,old),
+                ...poolFields(item,old),
                 discovery_sources:[...new Set([...(Array.isArray(old?.discovery_sources)?old.discovery_sources:[]),
                   ...(Array.isArray(item.discovery_sources)?item.discovery_sources:[])])].slice(0,12)});
             }
@@ -560,6 +603,7 @@ jobs:
             const big=a=>isBigAuthor(a,now);
             const active=a=>a.last_packet_at>=now-2*86400000 || big(a);
             const due=a=>big(a) ? !a.last_checked_at || a.last_checked_at<=now-BIG_AUTHOR_INTERVAL_MS :
+              isMutedAuthor(a,now) ? !a.last_checked_at || a.last_checked_at<=now-MUTE_AUTHOR_INTERVAL_MS :
               isColdAuthor(a,now) ? !a.last_checked_at || a.last_checked_at<=now-COLD_AUTHOR_INTERVAL_MS :
               !active(a) || !a.last_checked_at || a.last_checked_at<=now-ACTIVE_AUTHOR_INTERVAL_MS;
             const pool=authors.filter(due),selected=[],used=new Set();
@@ -1699,15 +1743,23 @@ jobs:
             return {eligible_candidates:candidates.length,queue_reasons:reasons,ready_by_queue:byQueue,already_sent_examples:alreadySent};
           }
           // Applies one worker's findings to an in-memory state; saving is the caller's job.
-          export function authorRewardUpdates(candidates,now=Date.now()) {
+          // Stable coins count at face value. Other coins count only with a liquid Binance price, which only the
+          // publisher has (market); workers call this without one and simply skip them.
+          export function authorRewardUpdates(candidates,now=Date.now(),market=null) {
             const updates=[];
             for(const {post} of candidates||[]) {
-              const symbol=currencySymbol(post?.currency),total=totalAmount(post);
-              if(!post?.author_id || symbol===null || !USD_STABLE.has(symbol) || total===null || total<BIG_POOL_USD)continue;
+              if(!post?.author_id || post.kind==='live' || post.exchange==='gate')continue;
+              const worth=valuation(post,market),usd=worth?.liquid ? worth.total_usd : null;
+              if(!(usd>=BIG_POOL_USD))continue;
               const at=Math.min(Date.parse(post.published_at)||now,now);
-              updates.push({uid:post.author_id,name:post.author||'',last_packet_at:at,last_big_at:at,best_usd:total});
+              updates.push({uid:post.author_id,name:post.author||'',last_packet_at:at,last_big_at:at,best_usd:usd});
             }
             return updates;
+          }
+          export function stampAuthorWeight(post,registry,now=Date.now()) {
+            const author=registry.get(post?.author_id);
+            if(isBigAuthor(author,now))post.author_best_usd=author.best_usd;
+            else delete post.author_best_usd;
           }
           function applySnapshot(state,snapshot,env,worker,status,error,now) {
             if(!WORKER_ROLES.includes(worker))throw new Error('Unknown search worker');
@@ -1715,12 +1767,9 @@ jobs:
             // Remember which authors publish big pools, and stamp that weight on their other packets: most Square
             // amounts are hidden, so the author's record is the best available hint for ordering them.
             state.authors=mergeAuthors(state.authors||[],snapshot.packet_authors||[],authorRewardUpdates(candidates,now));
+            tallyAuthorPools(state.authors,[...(snapshot.reported_open||[]),...(snapshot.other_candidates||[])],'st',null,now);
             const registry=new Map(state.authors.map(author=>[author.uid,author]));
-            for(const candidate of candidates) {
-              const author=registry.get(candidate.post?.author_id);
-              if(isBigAuthor(author,now))candidate.post.author_best_usd=author.best_usd;
-              else delete candidate.post.author_best_usd;
-            }
+            for(const candidate of candidates)stampAuthorWeight(candidate.post,registry,now);
             const additions=Object.fromEntries(candidates.map(candidate=>[candidate.key,
               {candidate,worker,observed_at:now}]));
             state.public_feed=compactPublicFeed(mergeOutbox(state.public_feed,additions),now);
@@ -2298,7 +2347,7 @@ jobs:
               state.enabled_topic_signature=configuration.signature;
             }
             const authors=mergeAuthors(Array.isArray(state.authors)?state.authors:[],snapshot.packet_authors||[]);
-            const authorsChanged=JSON.stringify(authors)!==JSON.stringify(state.authors||[]);
+            let authorsChanged=JSON.stringify(authors)!==JSON.stringify(state.authors||[]);
             state.authors=authors;
             const followingChanged=snapshot.following_sync!==undefined &&
               JSON.stringify(snapshot.following_sync)!==JSON.stringify(state.following_sync);
@@ -2320,6 +2369,17 @@ jobs:
                 market=await loadUsdMarket();
                 stats.usd_prices={ok:true,source:market.source,symbols:market.symbols.size};
               } catch(error) {stats.usd_prices={ok:false,error:redact(error,env)};}
+            }
+            // Big pools in other coins are only visible here, where prices exist: record those authors too, and
+            // stamp their weight on every queued packet, so the ordering below can use it.
+            if(mode!=='telegram_test') {
+              const known=[...Object.values(state.public_feed||{}),...Object.values(state.outbox||{})].map(e=>e?.candidate).filter(Boolean);
+              const before=JSON.stringify(state.authors||[]);
+              state.authors=mergeAuthors(state.authors||[],authorRewardUpdates(known,Date.now(),market));
+              tallyAuthorPools(state.authors,known.map(c=>c.post),'ns',market);
+              if(JSON.stringify(state.authors)!==before)authorsChanged=true;
+              const registry=new Map(state.authors.map(author=>[author.uid,author]));
+              for(const post of [...(snapshot.queued_candidates||[]),...publishCandidates(snapshot)].map(c=>c.post))stampAuthorWeight(post,registry);
             }
             const allCandidates=mode==='telegram_test'
               ? [{key:'test:'+(env.GITHUB_RUN_ID||'local'),message:{text:language==='en'?
