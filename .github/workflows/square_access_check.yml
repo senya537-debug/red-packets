@@ -1369,19 +1369,17 @@ jobs:
           let BLOCKED_AUTHORS={uids:new Set(),names:new Set()};
           const blockedKey=text=>String(text||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
           export function parseBlockedAuthors(text) {
-            const uids=new Set(),names=new Set();
+            const uids=new Set(),names=new Set(),ignored=[];
             for(const raw of String(text||'').split(/\r?\n/)) {
               let line=raw.replace(/#.*$/,'').trim();
               if(!line)continue;
-              if(/^https?:\/\//i.test(line)) {
-                line=decodeURIComponent(line.split(/[?#]/)[0].replace(/\/+$/,'').split('/').pop()||'');
-                if(!line)continue;
-              }
+              // A profile link carries a slug that is neither the display name nor the author id, so it cannot match.
+              if(/^https?:\/\//i.test(line)) {ignored.push(line);continue;}
               line=line.replace(/^@/,'');
               uids.add(line);
               names.add(blockedKey(line));
             }
-            return {uids,names};
+            return {uids,names,ignored};
           }
           export function setBlockedAuthors(list) {BLOCKED_AUTHORS=list||{uids:new Set(),names:new Set()};}
           export function isBlockedAuthor(item) {
@@ -1404,7 +1402,7 @@ jobs:
                 else throw new Error('HTTP '+response.status);
               }
               if(text!==null)setBlockedAuthors(parseBlockedAuthors(text));
-              return {blocked_authors:BLOCKED_AUTHORS.names.size};
+              return {blocked_authors:BLOCKED_AUTHORS.names.size,...(BLOCKED_AUTHORS.ignored?.length?{ignored_links:BLOCKED_AUTHORS.ignored}:{})};
             } catch(error) {
               return {blocked_authors:BLOCKED_AUTHORS.names.size,error:redact(error,env)};
             }
@@ -2981,6 +2979,7 @@ jobs:
             if(!['preview','telegram_test','publish','scheduled'].includes(mode))throw new Error('Unknown run mode');
             const blocklist=await loadBlockedAuthors(env);
             if(blocklist.error)summary('Blocklist read failed, keeping the previous list: '+blocklist.error,env);
+            if(blocklist.ignored_links)summary('Blocklist lines ignored (profile links do not work, write the author name): '+blocklist.ignored_links.join(', '),env);
             if(WORKER_ROLES.includes(role))return runSearchWorker(env,role,mode);
             if(role!=='publisher')throw new Error('Unknown worker role');
             if(mode==='preview')return;
