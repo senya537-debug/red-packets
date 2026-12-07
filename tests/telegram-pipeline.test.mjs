@@ -1083,13 +1083,13 @@ test('authors whose priced pools are all small get muted, tallies never double c
 
 test('the blocklist parses names, links and ids, and blocked authors fail every eligibility gate',async()=>{
   const list=app.parseBlockedAuthors('# note\n\nMaheshJBG # pennies\n@Some Name\nhttps://www.binance.com/en/square/profile/LinkUser/?x=1\niCx4T0GVhINo30LR5bgXiw\n');
-  assert.equal(list.names.size,4);
+  assert.equal(list.names.size,3);assert.deepEqual(list.ignored,['https://www.binance.com/en/square/profile/LinkUser/?x=1'],'links cannot match and are reported');
   try {
     app.setBlockedAuthors(list);
     const open=(id,name,uid)=>({...packet(id).post,author:name,author_id:uid});
     assert.equal(app.isEligiblePost(open('60','mahesHJBG','x1'),now),false,'name, any case');
     assert.equal(app.isEligiblePost(open('61','Other','iCx4T0GVhINo30LR5bgXiw'),now),false,'author id');
-    assert.equal(app.isEligiblePost(open('62','linkuser','x2'),now),false,'profile link');
+    assert.equal(app.isEligiblePost(open('62','Some name','x2'),now),false,'@name, spaces and case');
     assert.equal(app.isEligiblePost(open('63','Fine Author','x3'),now),true);
     const fast=app.chooseFastAuthors([{uid:'x1',name:'MaheshJBG',last_packet_at:now-1000},{uid:'x3',name:'Fine Author',last_packet_at:now-1000}],now).map(a=>a.uid);
     assert.deepEqual(fast,['x3'],'blocked authors are not searched');
