@@ -1,0 +1,9 @@
+# Blocked authors: their posts never reach Telegram, the site or the reports, and they are not searched.
+# One author per line. Any of these works:
+#   MaheshJBG                       (the name as shown in Square, any letter case)
+#   @MaheshJBG
+#   https://www.binance.com/en/square/profile/MaheshJBG
+#   iCx4T0GVhINo30LR5bgXiw          (the author id, exact; use it when two authors share a name)
+# Text after # is a note. Changes apply from the next run after you save the file to the main branch.
+
+MaheshJBG   # pennies, 12 packets of tiny pools
