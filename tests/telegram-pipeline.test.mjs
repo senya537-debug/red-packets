@@ -1080,3 +1080,26 @@ test('authors whose priced pools are all small get muted, tallies never double c
   const merged=app.mergeAuthors([{uid:'cheap_00001',name:'c',st_n:3,st_best:1,st_sum:2,st_at:5}],[{uid:'cheap_00001',name:'c',st_n:7,st_best:1,st_sum:5,st_at:9}],[{uid:'cheap_00001',name:'c'}]);
   assert.equal(merged[0].st_n,7,'the newer tally survives merges with stale copies');
 });
+
+test('the blocklist parses names, links and ids, and blocked authors fail every eligibility gate',async()=>{
+  const list=app.parseBlockedAuthors('# note\n\nMaheshJBG # pennies\n@Some Name\nhttps://www.binance.com/en/square/profile/LinkUser/?x=1\niCx4T0GVhINo30LR5bgXiw\n');
+  assert.equal(list.names.size,4);
+  try {
+    app.setBlockedAuthors(list);
+    const open=(id,name,uid)=>({...packet(id).post,author:name,author_id:uid});
+    assert.equal(app.isEligiblePost(open('60','mahesHJBG','x1'),now),false,'name, any case');
+    assert.equal(app.isEligiblePost(open('61','Other','iCx4T0GVhINo30LR5bgXiw'),now),false,'author id');
+    assert.equal(app.isEligiblePost(open('62','linkuser','x2'),now),false,'profile link');
+    assert.equal(app.isEligiblePost(open('63','Fine Author','x3'),now),true);
+    const fast=app.chooseFastAuthors([{uid:'x1',name:'MaheshJBG',last_packet_at:now-1000},{uid:'x3',name:'Fine Author',last_packet_at:now-1000}],now).map(a=>a.uid);
+    assert.deepEqual(fast,['x3'],'blocked authors are not searched');
+  } finally {app.setBlockedAuthors(null);}
+  assert.equal(app.isEligiblePost({...packet('64').post,author:'MaheshJBG'},now),true,'an empty list blocks nothing');
+  const nodeFs=await import('node:fs'),nodeOs=await import('node:os'),nodePath=await import('node:path');
+  const dir=nodeFs.mkdtempSync(nodePath.join(nodeOs.tmpdir(),'blk-'));
+  const file=dir+'/b.txt';nodeFs.writeFileSync(file,'Foo\nBar\n');
+  const loaded=await app.loadBlockedAuthors({},{file});
+  try {assert.equal(loaded.blocked_authors,2);} finally {app.setBlockedAuthors(null);}
+  const viaApi=await app.loadBlockedAuthors({GH_STATE_TOKEN:'t',GITHUB_REPOSITORY:'o/r'},{file:dir+'/missing.txt',fetchImpl:async url=>{assert.match(url,/blocked_authors\.txt\?ref=main/);return new Response('Baz\n',{status:200});}});
+  try {assert.equal(viaApi.blocked_authors,1);} finally {app.setBlockedAuthors(null);}
+});

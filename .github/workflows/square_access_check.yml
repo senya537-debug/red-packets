@@ -606,7 +606,7 @@ jobs:
               isMutedAuthor(a,now) ? !a.last_checked_at || a.last_checked_at<=now-MUTE_AUTHOR_INTERVAL_MS :
               isColdAuthor(a,now) ? !a.last_checked_at || a.last_checked_at<=now-COLD_AUTHOR_INTERVAL_MS :
               !active(a) || !a.last_checked_at || a.last_checked_at<=now-ACTIVE_AUTHOR_INTERVAL_MS;
-            const pool=authors.filter(due),selected=[],used=new Set();
+            const pool=authors.filter(a=>!isBlockedAuthor(a)).filter(due),selected=[],used=new Set();
             function take(items,count,reason) {
               let added=0;
               for(const author of items)if(!used.has(author.uid) && added<count && selected.length<FAST_AUTHOR_LIMIT) {
@@ -1365,7 +1365,52 @@ jobs:
             const published = Date.parse(post?.published_at);
             return Number.isFinite(published) && published <= now + 60000 && now - published <= POST_MAX_AGE_MS;
           }
+          // Authors listed in blocked_authors.txt (kept on the default branch, edited by hand) never get through any gate.
+          let BLOCKED_AUTHORS={uids:new Set(),names:new Set()};
+          const blockedKey=text=>String(text||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+          export function parseBlockedAuthors(text) {
+            const uids=new Set(),names=new Set();
+            for(const raw of String(text||'').split(/\r?\n/)) {
+              let line=raw.replace(/#.*$/,'').trim();
+              if(!line)continue;
+              if(/^https?:\/\//i.test(line)) {
+                line=decodeURIComponent(line.split(/[?#]/)[0].replace(/\/+$/,'').split('/').pop()||'');
+                if(!line)continue;
+              }
+              line=line.replace(/^@/,'');
+              uids.add(line);
+              names.add(blockedKey(line));
+            }
+            return {uids,names};
+          }
+          export function setBlockedAuthors(list) {BLOCKED_AUTHORS=list||{uids:new Set(),names:new Set()};}
+          export function isBlockedAuthor(item) {
+            if(!BLOCKED_AUTHORS.uids.size)return false;
+            const uid=item?.author_id||item?.uid,name=item?.author||item?.name;
+            return (uid && BLOCKED_AUTHORS.uids.has(String(uid))) || (name && BLOCKED_AUTHORS.names.has(blockedKey(name)));
+          }
+          // Search jobs have the file from the checkout; the publisher has no checkout and reads it through the API.
+          // A failed read keeps the previous list (empty at start) and says so, instead of stopping the pipeline.
+          export async function loadBlockedAuthors(env,{fetchImpl=fetch,file=env.BLOCKED_AUTHORS_FILE||'blocked_authors.txt'}={}) {
+            try {
+              let text=null;
+              if(fs.existsSync(file))text=fs.readFileSync(file,'utf8');
+              else if(env.GH_STATE_TOKEN && env.GITHUB_REPOSITORY) {
+                const response=await fetchImpl(`https://api.github.com/repos/${env.GITHUB_REPOSITORY}/contents/blocked_authors.txt?ref=${encodeURIComponent(env.GITHUB_REF_NAME||'main')}`,
+                  {headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+env.GH_STATE_TOKEN,'X-GitHub-Api-Version':'2026-03-10','User-Agent':'SquareTelegramPublisher'},
+                   signal:AbortSignal.timeout(20000),redirect:'error'});
+                if(response.status===404)text='';
+                else if(response.ok)text=await response.text();
+                else throw new Error('HTTP '+response.status);
+              }
+              if(text!==null)setBlockedAuthors(parseBlockedAuthors(text));
+              return {blocked_authors:BLOCKED_AUTHORS.names.size};
+            } catch(error) {
+              return {blocked_authors:BLOCKED_AUTHORS.names.size,error:redact(error,env)};
+            }
+          }
           export function isEligiblePost(post, now=Date.now()) {
+            if(isBlockedAuthor(post))return false;
             if(post?.exchange==='gate') {
               const checked=Date.parse(post.live_checked_at),unlock=Date.parse(post.gate_unlock_at);
               return post.discovery_kind==='gate' && post.kind==='live' && post.status==='gate_countdown' && post.live_badge===true &&
@@ -2934,6 +2979,8 @@ jobs:
           export async function main(env=process.env) {
             const mode=env.RUN_MODE||'preview',role=env.WORKER_ROLE||'publisher';
             if(!['preview','telegram_test','publish','scheduled'].includes(mode))throw new Error('Unknown run mode');
+            const blocklist=await loadBlockedAuthors(env);
+            if(blocklist.error)summary('Blocklist read failed, keeping the previous list: '+blocklist.error,env);
             if(WORKER_ROLES.includes(role))return runSearchWorker(env,role,mode);
             if(role!=='publisher')throw new Error('Unknown worker role');
             if(mode==='preview')return;
