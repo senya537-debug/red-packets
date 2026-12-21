@@ -1,37 +1,37 @@
 {
   "version": 1,
-  "generated_at": "2026-12-21T01:18:32.516Z",
-  "snapshots_processed": 167,
+  "generated_at": "2026-12-21T07:19:11.535Z",
+  "snapshots_processed": 168,
   "coverage": {
-    "retained_unique_posts": 13542,
-    "unique_packet_ids": 7912,
-    "unique_codes": 4674,
-    "unique_packet_or_code_groups": 13542,
-    "records_seen_in_latest_feed": 600,
+    "retained_unique_posts": 13607,
+    "unique_packet_ids": 7974,
+    "unique_codes": 4692,
+    "unique_packet_or_code_groups": 13607,
+    "records_seen_in_latest_feed": 605,
     "history_retention_days": 365,
     "history_cap": 20000,
     "last_feed_changed": true
   },
   "kinds": {
-    "quiz": 10367,
-    "packet": 2663,
-    "live": 512
+    "quiz": 10411,
+    "packet": 2681,
+    "live": 515
   },
   "currencies": {
-    "USDT": 4623,
-    "BTTC": 2140,
-    "SOL": 1351,
-    "BNB": 898,
-    "PEPE": 804,
-    "USDC": 779,
-    "unknown": 513,
-    "ETH": 316,
+    "USDT": 4638,
+    "BTTC": 2153,
+    "SOL": 1356,
+    "BNB": 904,
+    "PEPE": 809,
+    "USDC": 784,
+    "unknown": 516,
+    "ETH": 317,
     "SHIB": 237,
     "BTC": 222,
-    "USTC": 215,
+    "USTC": 217,
     "DOGE": 207,
     "LUNC": 163,
-    "BONK": 146,
+    "BONK": 149,
     "WIN": 51,
     "MEME": 43,
     "TRX": 40,
@@ -41,8 +41,8 @@
     "BIO": 30,
     "USD1": 26,
     "DOGS": 26,
+    "XEC": 24,
     "GUN": 24,
-    "XEC": 23,
     "XRP": 22,
     "ADA": 20,
     "NEAR": 20,
@@ -66,32 +66,33 @@
     "G": 8,
     "BANANAS31": 7,
     "ACE": 7,
+    "MBL": 6,
     "BIGTIME": 6,
     "DOT": 6,
     "UNI": 5,
-    "MBL": 5,
+    "1000CAT": 5,
     "AI": 5,
     "TRUMP": 5,
     "ZBT": 5,
     "IQ": 5,
     "HYPER": 5,
+    "STRK": 5,
     "SOPH": 4,
     "AMP": 4,
     "ROBO": 4,
     "PLUME": 4,
+    "RSR": 4,
     "LINK": 4,
-    "1000CAT": 4,
     "PNUT": 4,
+    "RARE": 4,
     "MMT": 4,
     "TURBO": 4,
     "1MBABYDOGE": 4,
-    "STRK": 4,
     "PARTI": 3,
     "BCH": 3,
     "PENGU": 3,
     "HOME": 3,
     "XPL": 3,
-    "RSR": 3,
     "LINEA": 3,
     "MITO": 3,
     "TST": 3,
@@ -101,7 +102,6 @@
     "SHELL": 3,
     "TLM": 3,
     "GLMR": 3,
-    "RARE": 3,
     "PUMP": 3,
     "TOWNS": 3,
     "NIGHT": 3,
@@ -192,30 +192,31 @@
     "GMT": 1,
     "GENIUS": 1,
     "WLFI": 1,
-    "BARD": 1
+    "BARD": 1,
+    "RESOLV": 1
   },
   "workers": {
-    "authors": 12181,
-    "posts": 913,
-    "live": 398,
+    "authors": 12205,
+    "posts": 952,
+    "live": 400,
     "community": 50
   },
   "eligibility": {
-    "not_checked": 13542
+    "not_checked": 13607
   },
   "statuses": {
-    "reported_open": 13030,
-    "live_badge": 512
+    "reported_open": 13092,
+    "live_badge": 515
   },
   "data_quality": {
-    "code_present": 4674,
-    "packet_id_present": 7912,
-    "amount_known": 4674,
+    "code_present": 4692,
+    "packet_id_present": 7974,
+    "amount_known": 4692,
     "available_amount_known": 0,
     "receivers_known": 0,
     "answer_verified": 0,
     "reward_verified": 0,
-    "expired_by_feed_timestamp": 12434
+    "expired_by_feed_timestamp": 12490
   },
   "weekly_usd": [
     {
@@ -292,16 +293,16 @@
     },
     {
       "week_start": "2026-12-14",
-      "usd_known": 411,
-      "ge1": 253,
+      "usd_known": 417,
+      "ge1": 255,
       "ge5": 53,
       "ge20": 0,
       "sum_ge5_usd": 355
     },
     {
       "week_start": "2026-12-21",
-      "usd_known": 2,
-      "ge1": 2,
+      "usd_known": 14,
+      "ge1": 5,
       "ge5": 2,
       "ge20": 0,
       "sum_ge5_usd": 13
@@ -570,61 +571,61 @@
     },
     {
       "date": "2026-12-17",
-      "count": 233
-    },
-    {
-      "date": "2026-12-18",
       "count": 234
     },
     {
+      "date": "2026-12-18",
+      "count": 235
+    },
+    {
       "date": "2026-12-19",
-      "count": 240
+      "count": 241
     },
     {
       "date": "2026-12-20",
-      "count": 202
+      "count": 207
     },
     {
       "date": "2026-12-21",
-      "count": 10
+      "count": 67
     }
   ],
   "hourly_utc": [
     {
       "hour_utc": "00",
-      "count": 420
+      "count": 421
     },
     {
       "hour_utc": "01",
-      "count": 555
+      "count": 562
     },
     {
       "hour_utc": "02",
-      "count": 620
-    },
-    {
-      "hour_utc": "03",
-      "count": 549
-    },
-    {
-      "hour_utc": "04",
-      "count": 520
-    },
-    {
-      "hour_utc": "05",
-      "count": 634
-    },
-    {
-      "hour_utc": "06",
       "count": 625
     },
     {
+      "hour_utc": "03",
+      "count": 560
+    },
+    {
+      "hour_utc": "04",
+      "count": 528
+    },
+    {
+      "hour_utc": "05",
+      "count": 645
+    },
+    {
+      "hour_utc": "06",
+      "count": 637
+    },
+    {
       "hour_utc": "07",
-      "count": 604
+      "count": 608
     },
     {
       "hour_utc": "08",
-      "count": 530
+      "count": 531
     },
     {
       "hour_utc": "09",
@@ -636,7 +637,7 @@
     },
     {
       "hour_utc": "11",
-      "count": 653
+      "count": 654
     },
     {
       "hour_utc": "12",
@@ -656,15 +657,15 @@
     },
     {
       "hour_utc": "16",
-      "count": 689
+      "count": 690
     },
     {
       "hour_utc": "17",
-      "count": 781
+      "count": 782
     },
     {
       "hour_utc": "18",
-      "count": 775
+      "count": 777
     },
     {
       "hour_utc": "19",
@@ -704,12 +705,12 @@
     {
       "author": "Leo Bull Square",
       "author_id": "_KBVmM1PY1uqoFLyD3N65Q",
-      "posts": 255,
+      "posts": 257,
       "quiz": 0,
-      "packets": 255,
+      "packets": 257,
       "live": 0,
       "codes": 0,
-      "packet_ids": 83,
+      "packet_ids": 85,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -717,25 +718,25 @@
     {
       "author": "哈达Hada-BNB",
       "author_id": "H8gKQa54UXo4qPJLpM8dsw",
-      "posts": 255,
-      "quiz": 255,
+      "posts": 257,
+      "quiz": 257,
       "packets": 0,
       "live": 0,
-      "codes": 43,
-      "packet_ids": 69,
-      "amounts_known": 43,
+      "codes": 45,
+      "packet_ids": 71,
+      "amounts_known": 45,
       "answer_verified": 0,
       "reward_verified": 0
     },
     {
       "author": "BullsVsBears",
       "author_id": "tPXTaCio3wNtCA4Ruzk6zw",
-      "posts": 237,
-      "quiz": 131,
+      "posts": 239,
+      "quiz": 133,
       "packets": 106,
       "live": 0,
       "codes": 0,
-      "packet_ids": 84,
+      "packet_ids": 86,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -795,12 +796,12 @@
     {
       "author": "Lucky crypto 143",
       "author_id": "F7ZZ6LLmg4Z_-KY643q5_A",
-      "posts": 122,
-      "quiz": 119,
-      "packets": 3,
+      "posts": 124,
+      "quiz": 120,
+      "packets": 4,
       "live": 0,
       "codes": 0,
-      "packet_ids": 68,
+      "packet_ids": 70,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -821,12 +822,12 @@
     {
       "author": "猎狗AI机器人",
       "author_id": "yy_Yh_I9990SsBIVERXomA",
-      "posts": 91,
-      "quiz": 91,
+      "posts": 92,
+      "quiz": 92,
       "packets": 0,
       "live": 0,
       "codes": 9,
-      "packet_ids": 35,
+      "packet_ids": 36,
       "amounts_known": 9,
       "answer_verified": 0,
       "reward_verified": 0
@@ -847,12 +848,12 @@
     {
       "author": "QuikNotes",
       "author_id": "n4j4xhgN8CzwHeNS6WzHvA",
-      "posts": 84,
+      "posts": 85,
       "quiz": 0,
-      "packets": 84,
+      "packets": 85,
       "live": 0,
       "codes": 0,
-      "packet_ids": 50,
+      "packet_ids": 51,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -860,13 +861,13 @@
     {
       "author": "路飞社区糖宝Luffy",
       "author_id": "JrGTZEbgETAQGQ1PLu_lrA",
-      "posts": 83,
-      "quiz": 65,
+      "posts": 84,
+      "quiz": 66,
       "packets": 0,
       "live": 18,
-      "codes": 57,
-      "packet_ids": 57,
-      "amounts_known": 57,
+      "codes": 58,
+      "packet_ids": 58,
+      "amounts_known": 58,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -897,6 +898,19 @@
       "reward_verified": 0
     },
     {
+      "author": "交易师投资笔记",
+      "author_id": "ItN6KxAhQ5tUETs43X9UFA",
+      "posts": 73,
+      "quiz": 0,
+      "packets": 73,
+      "live": 0,
+      "codes": 0,
+      "packet_ids": 31,
+      "amounts_known": 0,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
       "author": "ENTRY HUNTER⁷⁸⁹",
       "author_id": "rKLOkEyvdQqT4IMEpk_3mA",
       "posts": 73,
@@ -906,19 +920,6 @@
       "codes": 25,
       "packet_ids": 35,
       "amounts_known": 25,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
-      "author": "交易师投资笔记",
-      "author_id": "ItN6KxAhQ5tUETs43X9UFA",
-      "posts": 72,
-      "quiz": 0,
-      "packets": 72,
-      "live": 0,
-      "codes": 0,
-      "packet_ids": 30,
-      "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -964,13 +965,26 @@
     {
       "author": "财哥ETH",
       "author_id": "0j1i_PVqhVVymiM6mBy9vQ",
-      "posts": 66,
-      "quiz": 62,
+      "posts": 67,
+      "quiz": 63,
       "packets": 1,
       "live": 3,
       "codes": 2,
-      "packet_ids": 63,
+      "packet_ids": 64,
       "amounts_known": 2,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
+      "author": "全球零撸达人",
+      "author_id": "qzFAQ_vdH0UueO8EyWATMw",
+      "posts": 66,
+      "quiz": 66,
+      "packets": 0,
+      "live": 0,
+      "codes": 1,
+      "packet_ids": 51,
+      "amounts_known": 1,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -1014,28 +1028,15 @@
       "reward_verified": 0
     },
     {
-      "author": "全球零撸达人",
-      "author_id": "qzFAQ_vdH0UueO8EyWATMw",
-      "posts": 64,
-      "quiz": 64,
-      "packets": 0,
-      "live": 0,
-      "codes": 1,
-      "packet_ids": 49,
-      "amounts_known": 1,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
       "author": "BAPE   九欲",
       "author_id": "ap42yOlEw3FCZeaj-PVvng",
-      "posts": 62,
-      "quiz": 62,
+      "posts": 63,
+      "quiz": 63,
       "packets": 0,
       "live": 0,
-      "codes": 60,
-      "packet_ids": 60,
-      "amounts_known": 60,
+      "codes": 61,
+      "packet_ids": 61,
+      "amounts_known": 61,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -1053,6 +1054,19 @@
       "reward_verified": 0
     },
     {
+      "author": "Ayan 93",
+      "author_id": "D73wApHi_j6dxQd4MJhgRQ",
+      "posts": 60,
+      "quiz": 1,
+      "packets": 59,
+      "live": 0,
+      "codes": 0,
+      "packet_ids": 60,
+      "amounts_known": 0,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
       "author": "天龙敏姝-光明社区",
       "author_id": "0lsKXqWeXtbGgXfcoz6qmQ",
       "posts": 59,
@@ -1062,19 +1076,6 @@
       "codes": 58,
       "packet_ids": 58,
       "amounts_known": 58,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
-      "author": "Ayan 93",
-      "author_id": "D73wApHi_j6dxQd4MJhgRQ",
-      "posts": 58,
-      "quiz": 1,
-      "packets": 57,
-      "live": 0,
-      "codes": 0,
-      "packet_ids": 58,
-      "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
     }
@@ -1135,12 +1136,12 @@
     {
       "author": "BullsVsBears",
       "author_id": "tPXTaCio3wNtCA4Ruzk6zw",
-      "posts": 237,
-      "quiz": 131,
+      "posts": 239,
+      "quiz": 133,
       "packets": 106,
       "live": 0,
       "codes": 0,
-      "packet_ids": 84,
+      "packet_ids": 86,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -1148,12 +1149,12 @@
     {
       "author": "Leo Bull Square",
       "author_id": "_KBVmM1PY1uqoFLyD3N65Q",
-      "posts": 255,
+      "posts": 257,
       "quiz": 0,
-      "packets": 255,
+      "packets": 257,
       "live": 0,
       "codes": 0,
-      "packet_ids": 83,
+      "packet_ids": 85,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -1174,25 +1175,25 @@
     {
       "author": "哈达Hada-BNB",
       "author_id": "H8gKQa54UXo4qPJLpM8dsw",
-      "posts": 255,
-      "quiz": 255,
+      "posts": 257,
+      "quiz": 257,
       "packets": 0,
       "live": 0,
-      "codes": 43,
-      "packet_ids": 69,
-      "amounts_known": 43,
+      "codes": 45,
+      "packet_ids": 71,
+      "amounts_known": 45,
       "answer_verified": 0,
       "reward_verified": 0
     },
     {
       "author": "Lucky crypto 143",
       "author_id": "F7ZZ6LLmg4Z_-KY643q5_A",
-      "posts": 122,
-      "quiz": 119,
-      "packets": 3,
+      "posts": 124,
+      "quiz": 120,
+      "packets": 4,
       "live": 0,
       "codes": 0,
-      "packet_ids": 68,
+      "packet_ids": 70,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -1200,12 +1201,12 @@
     {
       "author": "财哥ETH",
       "author_id": "0j1i_PVqhVVymiM6mBy9vQ",
-      "posts": 66,
-      "quiz": 62,
+      "posts": 67,
+      "quiz": 63,
       "packets": 1,
       "live": 3,
       "codes": 2,
-      "packet_ids": 63,
+      "packet_ids": 64,
       "amounts_known": 2,
       "answer_verified": 0,
       "reward_verified": 0
@@ -1213,13 +1214,39 @@
     {
       "author": "BAPE   九欲",
       "author_id": "ap42yOlEw3FCZeaj-PVvng",
-      "posts": 62,
-      "quiz": 62,
+      "posts": 63,
+      "quiz": 63,
       "packets": 0,
       "live": 0,
-      "codes": 60,
+      "codes": 61,
+      "packet_ids": 61,
+      "amounts_known": 61,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
+      "author": "Ayan 93",
+      "author_id": "D73wApHi_j6dxQd4MJhgRQ",
+      "posts": 60,
+      "quiz": 1,
+      "packets": 59,
+      "live": 0,
+      "codes": 0,
       "packet_ids": 60,
-      "amounts_known": 60,
+      "amounts_known": 0,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
+      "author": "路飞社区糖宝Luffy",
+      "author_id": "JrGTZEbgETAQGQ1PLu_lrA",
+      "posts": 84,
+      "quiz": 66,
+      "packets": 0,
+      "live": 18,
+      "codes": 58,
+      "packet_ids": 58,
+      "amounts_known": 58,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -1237,32 +1264,6 @@
       "reward_verified": 0
     },
     {
-      "author": "Ayan 93",
-      "author_id": "D73wApHi_j6dxQd4MJhgRQ",
-      "posts": 58,
-      "quiz": 1,
-      "packets": 57,
-      "live": 0,
-      "codes": 0,
-      "packet_ids": 58,
-      "amounts_known": 0,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
-      "author": "路飞社区糖宝Luffy",
-      "author_id": "JrGTZEbgETAQGQ1PLu_lrA",
-      "posts": 83,
-      "quiz": 65,
-      "packets": 0,
-      "live": 18,
-      "codes": 57,
-      "packet_ids": 57,
-      "amounts_known": 57,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
       "author": "赫方-光明社区",
       "author_id": "TYhY8VdjM7niRZ62cZIWkA",
       "posts": 71,
@@ -1276,6 +1277,19 @@
       "reward_verified": 0
     },
     {
+      "author": "苏菲亚 Sophia",
+      "author_id": "rBSKOt5vSk0PLq6AWVqA9w",
+      "posts": 56,
+      "quiz": 56,
+      "packets": 0,
+      "live": 0,
+      "codes": 56,
+      "packet_ids": 56,
+      "amounts_known": 56,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
       "author": "静心1688",
       "author_id": "VkQtL-xVq7C0G13P8Ade6g",
       "posts": 60,
@@ -1285,19 +1299,6 @@
       "codes": 47,
       "packet_ids": 56,
       "amounts_known": 47,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
-      "author": "苏菲亚 Sophia",
-      "author_id": "rBSKOt5vSk0PLq6AWVqA9w",
-      "posts": 55,
-      "quiz": 55,
-      "packets": 0,
-      "live": 0,
-      "codes": 55,
-      "packet_ids": 55,
-      "amounts_known": 55,
       "answer_verified": 0,
       "reward_verified": 0
     },
@@ -1343,12 +1344,25 @@
     {
       "author": "Yap Ars",
       "author_id": "XCrz3fU7p2DWdPnztie5bg",
-      "posts": 54,
+      "posts": 55,
       "quiz": 5,
-      "packets": 49,
+      "packets": 50,
       "live": 0,
       "codes": 0,
-      "packet_ids": 54,
+      "packet_ids": 55,
+      "amounts_known": 0,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
+      "author": "Alpha Crypto Insight",
+      "author_id": "wzK-fBDDJgrL_OvB8RHTKw",
+      "posts": 52,
+      "quiz": 1,
+      "packets": 51,
+      "live": 0,
+      "codes": 0,
+      "packet_ids": 52,
       "amounts_known": 0,
       "answer_verified": 0,
       "reward_verified": 0
@@ -1380,11 +1394,24 @@
       "reward_verified": 0
     },
     {
-      "author": "Alpha Crypto Insight",
-      "author_id": "wzK-fBDDJgrL_OvB8RHTKw",
-      "posts": 51,
-      "quiz": 1,
-      "packets": 50,
+      "author": "全球零撸达人",
+      "author_id": "qzFAQ_vdH0UueO8EyWATMw",
+      "posts": 66,
+      "quiz": 66,
+      "packets": 0,
+      "live": 0,
+      "codes": 1,
+      "packet_ids": 51,
+      "amounts_known": 1,
+      "answer_verified": 0,
+      "reward_verified": 0
+    },
+    {
+      "author": "QuikNotes",
+      "author_id": "n4j4xhgN8CzwHeNS6WzHvA",
+      "posts": 85,
+      "quiz": 0,
+      "packets": 85,
       "live": 0,
       "codes": 0,
       "packet_ids": 51,
@@ -1432,19 +1459,6 @@
       "reward_verified": 0
     },
     {
-      "author": "QuikNotes",
-      "author_id": "n4j4xhgN8CzwHeNS6WzHvA",
-      "posts": 84,
-      "quiz": 0,
-      "packets": 84,
-      "live": 0,
-      "codes": 0,
-      "packet_ids": 50,
-      "amounts_known": 0,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
       "author": "云Z",
       "author_id": "spjM72NS0wA8Y9NQn69Z9Q",
       "posts": 50,
@@ -1454,19 +1468,6 @@
       "codes": 49,
       "packet_ids": 49,
       "amounts_known": 49,
-      "answer_verified": 0,
-      "reward_verified": 0
-    },
-    {
-      "author": "全球零撸达人",
-      "author_id": "qzFAQ_vdH0UueO8EyWATMw",
-      "posts": 64,
-      "quiz": 64,
-      "packets": 0,
-      "live": 0,
-      "codes": 1,
-      "packet_ids": 49,
-      "amounts_known": 1,
       "answer_verified": 0,
       "reward_verified": 0
     }
